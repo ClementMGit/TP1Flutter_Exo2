@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "384733580442",
+    "project_id": "tp1-exo2-9a720",
+    "storage_bucket": "tp1-exo2-9a720.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384733580442:android:aa04a060cde6b263baa323",
+        "android_client_info": {
+          "package_name": "com.example.tp1_exo2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC4sw-8TORbS6MxJ8a9nxSeRE_6fF4wcJA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
