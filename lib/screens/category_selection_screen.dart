@@ -9,13 +9,13 @@ class CategorySelectionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Choisir une catégorie'),
-        automaticallyImplyLeading: false, // <- supprime la flèche de retour
+        automaticallyImplyLeading: false, // garde le comportement corrigé
       ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center, // <- centre verticalement
           children: [
-            const SizedBox(height: 24),
             _CategoryCard(
               title: 'Culture web',
               subtitle: 'Technos, internet, culture numérique',

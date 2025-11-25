@@ -31,9 +31,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> _loadQuestions() async {
     setState(() => _loading = true);
-
     _questions = await _service.getQuestionsByCategory(widget.category);
-
     _prepareQuiz();
   }
 
@@ -49,8 +47,7 @@ class _QuizScreenState extends State<QuizScreen> {
     }
 
     final rng = Random();
-    final copy = List<QuestionModel>.from(_questions)..shuffle(rng);
-    _quiz = copy.take(10).toList();
+    _quiz = (List<QuestionModel>.from(_questions)..shuffle(rng)).take(10).toList();
 
     setState(() {
       _index = 0;
@@ -63,14 +60,14 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _selectOption(int i) {
     if (_answered) return;
+
     setState(() {
       _answered = true;
       _selected = i;
       if (_quiz[_index].answerIndex == i) _score++;
     });
 
-    // Next automatique après 3 secondes
-    Future.delayed(const Duration(seconds: 3), () {
+    Future.delayed(const Duration(seconds: 1), () {
       if (mounted) _next();
     });
   }
@@ -104,8 +101,9 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return Scaffold(
-          appBar: AppBar(title: const Text('Quiz')),
-          body: const Center(child: CircularProgressIndicator()));
+        appBar: AppBar(title: const Text('Quiz')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
 
     if (_quiz.isEmpty) {
@@ -126,7 +124,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text('Retour'),
-                )
+                ),
               ],
             ),
           ),
@@ -142,56 +140,72 @@ class _QuizScreenState extends State<QuizScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            // Barre de progression fixe en haut
             LinearProgressIndicator(
               value: (_index + (_answered ? 1 : 0)) / _quiz.length,
               minHeight: 8,
             ),
             const SizedBox(height: 18),
-            Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(q.text,
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 12),
-                    ...List.generate(q.options.length, (i) {
-                      final opt = q.options[i];
-                      final isCorrect = q.answerIndex == i;
-                      Color? bg;
-                      if (_answered) {
-                        if (_selected == i) {
-                          bg = isCorrect
-                              ? Colors.green.shade200
-                              : Colors.red.shade200;
-                        } else if (isCorrect) {
-                          bg = Colors.green.shade100;
-                        }
-                      }
-                      return Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: bg,
-                            minimumSize: const Size.fromHeight(48),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: () => _selectOption(i),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(opt),
+
+            // Centrage vertical du reste
+            Expanded(
+              child: Center(
+                child: Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          q.text,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      );
-                    }),
-                    const SizedBox(height: 10),
-                  ],
+                        const SizedBox(height: 12),
+                        ...List.generate(q.options.length, (i) {
+                          final opt = q.options[i];
+                          final isCorrect = q.answerIndex == i;
+                          Color? bg;
+
+                          if (_answered) {
+                            if (_selected == i) {
+                              bg = isCorrect
+                                  ? Colors.green.shade200
+                                  : Colors.red.shade200;
+                            } else if (isCorrect) {
+                              bg = Colors.green.shade100;
+                            }
+                          }
+
+                          return Container(
+                            margin: const EdgeInsets.only(top: 8),
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: bg,
+                                minimumSize: const Size.fromHeight(48),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              onPressed: () => _selectOption(i),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(opt),
+                              ),
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: 10),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
