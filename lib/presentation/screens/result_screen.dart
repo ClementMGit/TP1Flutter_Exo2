@@ -29,16 +29,13 @@ class ResultScreen extends StatelessWidget {
             const SizedBox(height: 28),
             Card(
               elevation: 8,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               child: Padding(
-                padding:
-                const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
+                padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
                 child: Column(
                   children: [
                     Text('$score / $total',
-                        style: const TextStyle(
-                            fontSize: 42, fontWeight: FontWeight.bold)),
+                        style: const TextStyle(fontSize: 42, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     Text('$percent%', style: const TextStyle(fontSize: 20)),
                     const SizedBox(height: 18),
@@ -50,20 +47,16 @@ class ResultScreen extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () {
-                // Relancer le quiz via callback : onRestart re-prépare et recharge si besoin
                 onRestart();
-                // revenir sur l'écran quiz (remplacement pour actualiser)
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => QuizScreen(category: category)),
-                );
+                Navigator.of(context).pushReplacement(MaterialPageRoute(
+                  builder: (_) => QuizScreen(category: category),
+                ));
               },
               icon: const Icon(Icons.refresh),
               label: const Text('Relancer le quiz'),
               style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
+                  minimumSize: const Size.fromHeight(50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
@@ -75,10 +68,8 @@ class ResultScreen extends StatelessWidget {
               icon: const Icon(Icons.home),
               label: const Text('Retour au menu'),
               style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
+                  minimumSize: const Size.fromHeight(50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             ),
           ],
         ),
