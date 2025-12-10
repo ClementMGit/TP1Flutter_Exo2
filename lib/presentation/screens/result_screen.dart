@@ -5,7 +5,7 @@ import 'quiz_screen.dart';
 class ResultScreen extends StatelessWidget {
   final int score;
   final int total;
-  final String category; // Ajouté pour relancer le quiz
+  final String category;
   final VoidCallback onRestart;
 
   const ResultScreen({
@@ -42,8 +42,7 @@ class ResultScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text('$percent%', style: const TextStyle(fontSize: 20)),
                     const SizedBox(height: 18),
-                    LinearProgressIndicator(
-                        value: percent / 100, minHeight: 12),
+                    LinearProgressIndicator(value: percent / 100, minHeight: 12),
                   ],
                 ),
               ),
@@ -51,10 +50,11 @@ class ResultScreen extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () {
-                // Relancer le quiz dans la même catégorie
+                // Relancer le quiz via callback : onRestart re-prépare et recharge si besoin
+                onRestart();
+                // revenir sur l'écran quiz (remplacement pour actualiser)
                 Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                      builder: (_) => QuizScreen(category: category)),
+                  MaterialPageRoute(builder: (_) => QuizScreen(category: category)),
                 );
               },
               icon: const Icon(Icons.refresh),
@@ -68,10 +68,8 @@ class ResultScreen extends StatelessWidget {
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: () {
-                // Revenir au menu
                 Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                      builder: (_) => const CategorySelectionScreen()),
+                  MaterialPageRoute(builder: (_) => const CategorySelectionScreen()),
                 );
               },
               icon: const Icon(Icons.home),

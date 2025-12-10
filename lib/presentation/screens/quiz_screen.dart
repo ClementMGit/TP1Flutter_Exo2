@@ -1,112 +1,48 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import '../models/question_model.dart';
-import '../services/question_service.dart';
+import 'package:provider/provider.dart';
+import '../../business_logic/providers/question_provider.dart';
+import '../../business_logic/providers/quiz_provider.dart';
 import 'result_screen.dart';
 
-class QuizScreen extends StatefulWidget {
+class QuizScreen extends StatelessWidget {
   final String category;
   const QuizScreen({required this.category, super.key});
 
   @override
-  State<QuizScreen> createState() => _QuizScreenState();
-}
-
-class _QuizScreenState extends State<QuizScreen> {
-  final QuestionService _service = QuestionService();
-
-  List<QuestionModel> _questions = [];
-  List<QuestionModel> _quiz = [];
-  int _index = 0;
-  int _score = 0;
-  bool _loading = true;
-  bool _answered = false;
-  int? _selected;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadQuestions();
-  }
-
-  Future<void> _loadQuestions() async {
-    setState(() => _loading = true);
-    _questions = await _service.getQuestionsByCategory(widget.category);
-    _prepareQuiz();
-  }
-
-  void _prepareQuiz() {
-    if (!mounted) return;
-
-    if (_questions.isEmpty) {
-      setState(() {
-        _quiz = [];
-        _loading = false;
-      });
-      return;
-    }
-
-    final rng = Random();
-    _quiz = (List<QuestionModel>.from(_questions)..shuffle(rng)).take(10).toList();
-
-    setState(() {
-      _index = 0;
-      _score = 0;
-      _loading = false;
-      _answered = false;
-      _selected = null;
-    });
-  }
-
-  void _selectOption(int i) {
-    if (_answered) return;
-
-    setState(() {
-      _answered = true;
-      _selected = i;
-      if (_quiz[_index].answerIndex == i) _score++;
-    });
-
-    Future.delayed(const Duration(seconds: 1), () {
-      if (mounted) _next();
-    });
-  }
-
-  void _next() {
-    if (_quiz.isEmpty) return;
-
-    if (_index + 1 < _quiz.length) {
-      setState(() {
-        _index++;
-        _answered = false;
-        _selected = null;
-      });
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ResultScreen(
-            score: _score,
-            total: _quiz.length,
-            category: widget.category,
-            onRestart: () {
-              if (mounted) _prepareQuiz();
-            },
-          ),
-        ),
-      );
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (_loading) {
+    final questionProv = Provider.of<QuestionProvider>(context);
+    final quizProv = Provider.of<QuizProvider>(context);
+
+    // Si quizProv signale qu'il est terminé, on navigue vers l'écran de résultat
+    if (quizProv.finished) {
+      // Utiliser addPostFrameCallback pour éviter navigation pendant build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => ResultScreen(
+              score: quizProv.score,
+              total: quizProv.total,
+              category: category,
+              onRestart: () {
+                quizProv.restart();
+                // reload questions if needed:
+                questionProv.loadQuestions(category);
+              },
+            ),
+          ),
+        );
+      });
+    }
+
+    // Gestion des états de chargement / absence de questions
+    if (questionProv.loading) {
       return Scaffold(
         appBar: AppBar(title: const Text('Quiz')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (_quiz.isEmpty) {
+    if (quizProv.quiz.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Quiz')),
         body: Center(
@@ -132,22 +68,19 @@ class _QuizScreenState extends State<QuizScreen> {
       );
     }
 
-    final q = _quiz[_index];
+    final q = quizProv.currentQuestion!;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Question ${_index + 1} / ${_quiz.length}')),
+      appBar: AppBar(title: Text('Question ${quizProv.index + 1} / ${quizProv.total}')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // Barre de progression fixe en haut
             LinearProgressIndicator(
-              value: (_index + (_answered ? 1 : 0)) / _quiz.length,
+              value: (quizProv.index + (quizProv.answered ? 1 : 0)) / quizProv.total,
               minHeight: 8,
             ),
             const SizedBox(height: 18),
-
-            // Centrage vertical du reste
             Expanded(
               child: Center(
                 child: Card(
@@ -174,11 +107,9 @@ class _QuizScreenState extends State<QuizScreen> {
                           final isCorrect = q.answerIndex == i;
                           Color? bg;
 
-                          if (_answered) {
-                            if (_selected == i) {
-                              bg = isCorrect
-                                  ? Colors.green.shade200
-                                  : Colors.red.shade200;
+                          if (quizProv.answered) {
+                            if (quizProv.selected == i) {
+                              bg = isCorrect ? Colors.green.shade200 : Colors.red.shade200;
                             } else if (isCorrect) {
                               bg = Colors.green.shade100;
                             }
@@ -194,7 +125,7 @@ class _QuizScreenState extends State<QuizScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              onPressed: () => _selectOption(i),
+                              onPressed: () => quizProv.selectOption(i),
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(opt),

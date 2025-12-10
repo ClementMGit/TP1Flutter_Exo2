@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../business_logic/providers/question_provider.dart';
+
+import '../../business_logic/providers/quiz_provider.dart';
 import 'quiz_screen.dart';
+import '../../data/services/question_service.dart';
 
 class CategorySelectionScreen extends StatelessWidget {
   const CategorySelectionScreen({super.key});
@@ -9,12 +14,12 @@ class CategorySelectionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Choisir une catégorie'),
-        automaticallyImplyLeading: false, // garde le comportement corrigé
+        automaticallyImplyLeading: false,
       ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center, // <- centre verticalement
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _CategoryCard(
               title: 'Culture web',
@@ -57,9 +62,27 @@ class _CategoryCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
+          // Lors de la navigation vers l'écran quiz, on injecte les providers :
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => QuizScreen(category: categoryId),
+              builder: (_) => MultiProvider(
+                providers: [
+                  // QuestionProvider charge les questions pour la catégorie demandée
+                  ChangeNotifierProvider<QuestionProvider>(
+                    create: (_) => QuestionProvider(service: QuestionService())..loadQuestions(categoryId),
+                  ),
+                  // QuizProvider dépend (via Proxy) des questions fournies par QuestionProvider
+                  ChangeNotifierProxyProvider<QuestionProvider, QuizProvider>(
+                    create: (_) => QuizProvider(),
+                    update: (_, questionProv, quizProv) {
+                      quizProv ??= QuizProvider();
+                      quizProv.prepareQuiz(questionProv.questions);
+                      return quizProv;
+                    },
+                  ),
+                ],
+                child: QuizScreen(category: categoryId),
+              ),
             ),
           );
         },
