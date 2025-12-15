@@ -3,7 +3,7 @@ class QuestionModel {
   final String text;
   final List<String> options;
   final int answerIndex;
-  final String category;
+  final String category; // reste 'category' pour correspondre à Firestore
 
   QuestionModel({
     required this.id,
@@ -21,5 +21,15 @@ class QuestionModel {
       answerIndex: m['answerIndex'] ?? 0,
       category: m['category'] ?? '',
     );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'text': text,
+      'options': options,
+      'answerIndex': answerIndex,
+      'category': category,
+      'createdAt': DateTime.now(),
+    };
   }
 }
